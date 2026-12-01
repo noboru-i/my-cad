@@ -1,7 +1,7 @@
 // All dimensions are millimetres.
 // Adjust parameters below before changing the model.
 width = 52.6;
-height = 4.8;
+height = 9.2;
 depth = 52.6;
 corner_radius = 3;
 clip_width = 12;
@@ -13,7 +13,7 @@ tip_grip = 0.4;
 device_thickness = 15.5;
 wall_thickness = 1.6;
 retainer_overlap = 0.6;
-retainer_clearance = 0.3;
+retainer_clearance = 0.1;
 retainer_height = 1.2;
 retainer_angle = 32;
 retainer_rotation = 45;
@@ -21,6 +21,8 @@ rim_height = 2;
 slide_width = 10;
 slide_depth = 2.4;
 slide_clearance = 0.25;
+bridge_span = 6;
+bridge_rise = (slide_width + 2 * slide_depth - bridge_span) / 2;
 latch_width = 4;
 latch_length = 10;
 latch_thickness = 1;
@@ -70,7 +72,7 @@ module holder() {
       }
     }
 
-    // Rear dovetail channel; open at the top edge, stopped at the bottom.
+    // Rear dovetail channel; 45-degree roof sides limit the bridge span.
     translate([width / 2, depth + wall_thickness + 1, 0])
       rotate([90, 0, 0])
         linear_extrude(height = wall_thickness + 1 + clip_root + 2)
@@ -79,6 +81,8 @@ module holder() {
             [slide_width / 2, -0.1],
             [slide_width / 2, 0],
             [slide_width / 2 + slide_depth, slide_depth],
+            [bridge_span / 2, slide_depth + bridge_rise],
+            [-bridge_span / 2, slide_depth + bridge_rise],
             [-slide_width / 2 - slide_depth, slide_depth],
             [-slide_width / 2, 0]
           ]);
@@ -86,7 +90,7 @@ module holder() {
     // Blind latch pocket; its upper wall remains below the device.
     translate([(width - latch_width) / 2 - latch_slot / 2,
                depth - clip_root - 2 + slide_clearance + 0.2,
-               slide_depth - 0.1])
+               slide_depth + bridge_rise - 0.1])
       cube([latch_width + latch_slot, 3.2, latch_rise + 0.2]);
   }
 }
@@ -105,6 +109,10 @@ module strap_clip() {
               [slide_width / 2 - slide_clearance, 0],
               [slide_width / 2 + slide_depth - 2 * slide_clearance,
                slide_depth - slide_clearance],
+              [bridge_span / 2 - 2 * slide_clearance,
+               slide_depth + bridge_rise - slide_clearance],
+              [-bridge_span / 2 + 2 * slide_clearance,
+               slide_depth + bridge_rise - slide_clearance],
               [-slide_width / 2 - slide_depth + 2 * slide_clearance,
                slide_depth - slide_clearance]
             ]);
@@ -141,11 +149,11 @@ module strap_clip() {
         rotate([90, 0, 90])
           linear_extrude(height = latch_width)
             polygon(points = [
-              [0.4, slide_depth - slide_clearance - 0.1],
-              [2.8, slide_depth - slide_clearance - 0.1],
-              [2.8, slide_depth - slide_clearance + latch_rise],
-              [1.6, slide_depth - slide_clearance + latch_rise],
-              [0.4, slide_depth - slide_clearance]
+              [0.4, slide_depth + bridge_rise - slide_clearance - 0.1],
+              [2.8, slide_depth + bridge_rise - slide_clearance - 0.1],
+              [2.8, slide_depth + bridge_rise - slide_clearance + latch_rise],
+              [1.6, slide_depth + bridge_rise - slide_clearance + latch_rise],
+              [0.4, slide_depth + bridge_rise - slide_clearance]
             ]);
     }
 
@@ -156,7 +164,7 @@ module strap_clip() {
                  depth - clip_root - 2 + slide_clearance - 0.1,
                  -0.2])
         cube([latch_slot, latch_length + 0.1,
-              slide_depth + latch_rise + 0.4]);
+              slide_depth + bridge_rise + latch_rise + 0.4]);
     }
 
     // Relief below the cantilever allows it to flex during insertion.
@@ -164,7 +172,8 @@ module strap_clip() {
                depth - clip_root - 2 + slide_clearance - 0.1,
                -0.2])
       cube([latch_width + 0.02, latch_length + 0.1,
-            slide_depth - slide_clearance - latch_thickness + 0.2]);
+            slide_depth + bridge_rise - slide_clearance
+            - latch_thickness + 0.2]);
   }
 }
 

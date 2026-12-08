@@ -14,9 +14,8 @@ retainer_height = 1.2;
 retainer_angle = 32;
 retainer_rotation = 45;
 rim_height = 2;
-strap_width = 20;
-strap_width_clearance = 1;
-clip_entry_gap = 0.8;
+strap_width = 10;
+strap_width_clearance = 0;
 $fn = 64;
 
 module holder() {
@@ -65,11 +64,11 @@ module holder() {
 
 module strap_clip() {
   // Coordinates below describe the installed position.
-  // The split roof rises at 45 degrees when printed rear-side up.
+  // The closed half-hexagon has 60-degree sides and a short roof bridge.
   inner_half = strap_width / 2 + strap_width_clearance;
   outer_half = inner_half + clip_thickness;
-  inner_peak = strap_gap + inner_half;
-  outer_peak = strap_gap + clip_thickness + outer_half;
+  inner_peak = strap_gap + inner_half * sqrt(3) / 2;
+  outer_peak = strap_gap + outer_half * sqrt(3) / 2;
 
   translate([width / 2, depth / 2 + clip_width / 2, 0])
     mirror([0, 0, 1])
@@ -80,9 +79,10 @@ module strap_clip() {
             polygon(points = [
               [-outer_half, -0.2],
               [outer_half, -0.2],
-              [outer_half, strap_gap + clip_thickness],
-              [0, outer_peak],
-              [-outer_half, strap_gap + clip_thickness]
+              [outer_half, strap_gap],
+              [outer_half / 2, outer_peak],
+              [-outer_half / 2, outer_peak],
+              [-outer_half, strap_gap]
             ]);
 
             // Strap passage, with the mounting plate forming its floor.
@@ -90,15 +90,10 @@ module strap_clip() {
               [-inner_half, -0.3],
               [inner_half, -0.3],
               [inner_half, strap_gap],
-              [0, inner_peak],
+              [inner_half / 2, inner_peak],
+              [-inner_half / 2, inner_peak],
               [-inner_half, strap_gap]
             ]);
-
-            // Edge-entry slit also eliminates the final roof bridge.
-            translate([-clip_entry_gap / 2,
-                       inner_peak - clip_entry_gap, 0])
-              square([clip_entry_gap,
-                      outer_peak - inner_peak + clip_entry_gap + 0.2]);
           }
 }
 

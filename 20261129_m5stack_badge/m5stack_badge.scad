@@ -8,9 +8,10 @@ clip_thickness = 2;
 strap_gap = 1.2;
 device_thickness = 15.5;
 wall_thickness = 1.6;
-retainer_overlap = 0.6;
+retainer_overlap = 0.9;
 retainer_clearance = 0.1;
 retainer_height = 1.2;
+retainer_wall_thickness = 2;
 retainer_angle = 32;
 retainer_rotation = 45;
 rim_height = 2;
@@ -40,9 +41,9 @@ module holder() {
           rotate_extrude(angle = retainer_angle)
             polygon(points = [
               [width / 2, height + rim_height - 0.4],
-              [width / 2 + wall_thickness,
+              [width / 2 + retainer_wall_thickness,
                height + rim_height - 0.4],
-              [width / 2 + wall_thickness,
+              [width / 2 + retainer_wall_thickness,
                height + device_thickness + retainer_clearance
                + retainer_height],
               [width / 2,

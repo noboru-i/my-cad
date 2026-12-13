@@ -14,7 +14,9 @@ retainer_height = 1.2;
 retainer_wall_thickness = 3;
 retainer_angle = 32;
 retainer_rotation = 45;
+retainer_inset = 0.2;
 rim_height = 2;
+root_radius = 0.8;
 strap_width = 10;
 strap_width_clearance = 0;
 $fn = 64;
@@ -34,6 +36,26 @@ module holder() {
           cylinder(d = width, h = rim_height + 0.4);
       }
 
+    // Small internal fillet between the rear mounting plate and the rim.
+    if (root_radius > 0) {
+      translate([width / 2, depth / 2, 0])
+        rotate_extrude()
+          polygon(points = concat(
+            [
+              [width / 2 + 0.1, height - 0.1],
+              [width / 2 - root_radius, height - 0.1]
+            ],
+            [
+              for (angle = [-90 : 5 : 0])
+                [width / 2 - root_radius + root_radius * cos(angle),
+                 height + root_radius + root_radius * sin(angle)]
+            ],
+            [
+              [width / 2 + 0.1, height + root_radius]
+            ]
+          ));
+    }
+
     // Four flexible retaining fingers with beveled insertion lips.
     for (angle = [0, 90, 180, 270]) {
       translate([width / 2, depth / 2, 0])
@@ -43,17 +65,17 @@ module holder() {
               [width / 2, height + rim_height - 0.4],
               [width / 2 + retainer_wall_thickness,
                height + rim_height - 0.4],
-              [width / 2 + retainer_wall_thickness,
+              [width / 2 + retainer_wall_thickness - retainer_inset,
                height + device_thickness + retainer_clearance
                + retainer_height],
-              [width / 2,
+              [width / 2 - retainer_inset,
                height + device_thickness + retainer_clearance
                + retainer_height],
-              [width / 2 - retainer_overlap,
+              [width / 2 - retainer_overlap - retainer_inset,
                height + device_thickness + retainer_clearance + 0.4],
-              [width / 2 - retainer_overlap,
+              [width / 2 - retainer_overlap - retainer_inset,
                height + device_thickness + retainer_clearance],
-              [width / 2,
+              [width / 2 - retainer_inset,
                height + device_thickness + retainer_clearance]
             ]);
     }
